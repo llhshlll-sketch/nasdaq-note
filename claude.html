@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>클로드 포트폴리오</title>
+<meta name="claude:search" content="나스닥100 종목을 PER, 현금흐름, 성장, 수익성, 재무, 애널리스트 전망으로 채점해 매수 기준가와 판정을 보여 주는 투자 대시보드. 보유 종목은 처음 산 이유가 아직 유효한지 회사 숫자로 점검하고, 1년 주가 차트에 기준가와 적정가 선을 함께 그린다. 하늘색 띠 아래 요약, 내 종목, 매수 후보, 전체 종목, 읽는 법 화면으로 나뉜 주식 스크리너이자 포트폴리오 점검표.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f0f8);--mut:light-dark(#56677d,#9cb0c7);--line:light-dark(#dde6ef,#1f3350);--soft:light-dark(#f2f7fb,#102038);--sky:#4fb3e8;--band:light-dark(#4fb3e8,#14476d);--bandink:light-dark(#10223a,#f2f8fd);--org:#ff7a1a;--good:#14a06c;--warn:#e6a400;--bad:#e5484d;--idle:light-dark(#a9b6c4,#4c5f77)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,.fig b{font-family:Outfit,"Noto Sans KR",sans-serif;font-weight:700;line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+a{color:inherit}.mut{color:var(--mut)}.up{color:var(--good)}.dn{color:var(--bad)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(max-width:600px){.rank thead{display:none}.rank tr{display:grid;grid-template-columns:2em 1fr auto auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:baseline}.rank td{border:0;padding:0}.rank td.jd{grid-column:2/-1}.rank td.bx{font-size:13px;text-align:start}.rank td.bx:empty{display:none}.rank td.bx::before{content:attr(data-l) " ";color:var(--mut)}.rank td.bx:nth-of-type(6){grid-column:2}}
+.seg{display:inline-flex;background:var(--soft);border-radius:99px;padding:3px;margin:4px 0 14px}.seg button{border:0;background:none;color:var(--mut);font:inherit;font-size:14px;font-weight:600;padding:6px 14px;border-radius:99px;cursor:pointer}.seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.rk{max-width:760px}.rk-i{display:flex;gap:14px;align-items:flex-start;padding:14px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}.rk-i:hover .rk-t{text-decoration:underline}
+.rk-n{width:1.6em;flex:none;color:var(--mut);font-variant-numeric:tabular-nums;padding-top:2px;text-align:end}.rk-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.rk-h{display:flex;gap:8px;align-items:baseline;min-width:0}.rk-t{font-family:Outfit,sans-serif;font-size:18px;white-space:nowrap;flex:none}.rk-nm{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-j{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rk-w{font-size:13px;color:var(--mut)}.rk-s{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut)}.rk-s span{white-space:nowrap}@media(max-width:600px){.rk-s{font-size:12px;gap:8px}.rk-i{gap:10px}}.rk-s b{color:var(--ink);font-variant-numeric:tabular-nums}.rk-sell b{color:var(--org)}.rk-stop b{color:var(--bad)}
+.fav{border:0;background:none;font-size:22px;line-height:1;padding:2px 4px;margin:-4px -4px 0 0;cursor:pointer;color:var(--mut)}.fav.on{color:#f5b301}.fav:focus-visible{outline:3px solid var(--org)}
+.rk-r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}.rk-sc{font-family:Outfit,sans-serif;font-size:22px;line-height:1}.rk-p{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.mkt{display:inline-flex;gap:4px;background:rgba(0,0,0,.12);border-radius:99px;padding:3px;margin:0 0 14px}.mkt a{color:inherit;text-decoration:none;font-weight:700;font-size:14px;padding:6px 14px;border-radius:99px;opacity:.75}.mkt a.on{background:var(--bg);color:var(--ink);opacity:1}
+.topbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}.topbar .mkt{margin:0}
+.mkt a{font-size:15px;padding:8px 18px}
+.gq{flex:1;min-width:200px;max-width:340px;font:inherit;font-size:15px;padding:10px 14px;border-radius:99px;border:0;background:var(--bg);color:var(--ink)}
+.temp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:18px 0 0}
+.temp div.etf{grid-column:1/-1;background:rgba(255,255,255,.3)}.temp div{background:rgba(255,255,255,.18);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.45}.temp b{display:block;font-size:15px}
+.recset{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
+.rc{border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:8px}
+.rc:hover{border-color:var(--sky)}.rc-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.rc-h b{font-family:Outfit,sans-serif;font-size:20px}
+.rc-sec{font-size:12px;color:var(--mut)}.rc-amt{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.6}
+.amt{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 4px}.amt input{font:inherit;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:12em}
+@media(max-width:600px){header h1{font-size:26px}.figs{grid-template-columns:repeat(2,1fr);gap:8px 16px;margin:16px 0 14px}.fig b{font-size:22px}.temp{grid-template-columns:1fr;gap:6px}.temp div{padding:8px 12px;font-size:13px}.topbar{gap:8px}.gq{max-width:none;min-width:0;flex:1 1 100%;order:2}.temp div:not(.rule){display:none}.mkt a{padding:7px 14px}main{padding-block:18px 40px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+header{background:var(--band);color:var(--bandink);padding-top:clamp(20px,3vw,36px)}
+header .kick{font-size:14px;opacity:.8;margin:0 0 10px}
+header h1{font-size:clamp(30px,5vw,50px);max-width:24ch}
+header .sub{font-size:17px;margin:12px 0 0;max-width:62ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 28px;margin:26px 0 22px}
+.fig span{display:block;font-size:14px;opacity:.85}.fig b{font-size:clamp(26px,3.4vw,38px)}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;padding:12px 16px;min-height:44px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+nav a:focus-visible{outline:3px solid var(--org)}
+</style><style>
+main{padding-block:28px 60px}
+section{margin-bottom:40px}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+h3{font-size:20px}
+.lead{margin:0 0 18px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px}
+.card{border-top:3px solid var(--line);padding-top:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap;background:var(--soft)}
+.chip::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c,var(--idle))}
+.g{--c:var(--good)}.w{--c:var(--warn)}.o{--c:var(--org)}.b{--c:var(--bad)}.i{--c:var(--idle)}
+.row{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none;min-height:44px}
+.row:hover .tk{text-decoration:underline}
+.tk{font-family:Outfit,sans-serif;font-weight:700;font-size:18px;width:4.2em;flex:none}
+.grow{flex:1}
+.small{font-size:14px}
+.bar{height:10px;border-radius:99px;background:var(--soft);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--sky)}
+.chart{height:230px;margin:12px 0 4px}
+.chart svg{display:block;width:100%;height:100%;overflow:visible}
+.note{padding:10px 14px;border-radius:10px;margin:8px 0;font-size:15px;background:var(--soft)}
+.note.g{background:color-mix(in srgb,var(--good) 12%,var(--bg))}
+.note.w{background:color-mix(in srgb,var(--warn) 16%,var(--bg))}
+.note.b{background:color-mix(in srgb,var(--bad) 13%,var(--bg))}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--soft)}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px 24px}
+.kv div span{display:block;font-size:13px;color:var(--mut)}.kv div b{font-size:20px;font-family:Outfit,sans-serif}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.steps div{background:var(--soft);border-radius:10px;padding:10px 12px}.steps div.hit{box-shadow:inset 0 0 0 2px var(--good)}.steps div span:last-child{margin-top:2px}.steps span{font-size:13px;color:var(--mut);display:block}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible,a:focus-visible,tr:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.big{font-family:Outfit,sans-serif;font-weight:700;font-size:clamp(28px,4vw,40px);line-height:1}
+.gauge{position:relative;height:16px;border-radius:99px;background:linear-gradient(90deg,var(--good),#bcd9ea 45%,#bcd9ea 55%,var(--org));margin:30px 0 8px}
+.gauge b{position:absolute;top:-30px;transform:translateX(-50%);font-size:14px;white-space:nowrap}
+.gauge i{position:absolute;top:-4px;width:4px;height:24px;background:var(--ink);border-radius:2px;transform:translateX(-50%)}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.dist{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:10px 0}
+.dist span{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none;color:var(--mut)}
+</style><style>
+footer{border-top:1px solid var(--line);padding-block:20px 40px;font-size:14px;color:var(--mut)}
+</style>
+<header style="padding-bottom:8px"><div class="wrap">
+  <div class="topbar"><p class="mkt"><a href="index.html">나스닥100</a><a href="kr.html">코스피200</a><a href="coin.html">코인</a><a href="claude.html" class="on">클로드</a></p></div>
+  <p class="kick">클로드라면 이렇게 투자해요 · 2026-12-15 10:42 기준</p>
+  <h1>500만원 → 500만원 (-0.1%)</h1>
+  <div class="temp"><div class="rule"><b>원칙</b>뼈대 75%는 지수 ETF로 계속 보유. 종목 20%는 나눠서 사고, 코인 5%는 신호대로. 가상 계좌라 실제 돈은 움직이지 않아요.</div></div>
+  <div class="figs"><div class="fig"><span>클로드 포트폴리오</span><b>-0.1%</b></div><div class="fig"><span>나스닥100 ETF만</span><b>-0.1%</b></div><div class="fig"><span>코스피200 ETF만</span><b>-0.1%</b></div><div class="fig"><span>시작</span><b style="font-size:.7em">2026-12-15</b></div></div>
+</div></header>
+<main class="wrap"><section><h2>지금 포트폴리오</h2>
+    <p class="lead">2026-12-15에 500만원으로 시작했어요 (1일째, 2026-12-31까지 보여 드려요). 현금 960,827원는 2·3차 매수와 코인 신호를 기다리는 몫이에요.</p>
+    <h3 style="margin-top:20px">뼈대: 지수 ETF (75%)</h3><div class="scroll"><table><tbody><tr style="cursor:auto"><td><b>TIGER 미국나스닥100</b><br><span class="small mut">13주 · 계속 보유</span></td><td class="n">1,991,925원</td><td class="n up">+0.0%</td></tr><tr style="cursor:auto"><td><b>KODEX 200</b><br><span class="small mut">22주 · 계속 보유</span></td><td class="n">1,698,730원</td><td class="n up">+0.0%</td></tr></tbody></table></div><h3 style="margin-top:20px">종목 (20%)</h3><div class="scroll"><table><tbody><tr style="cursor:auto"><td><b>ADP</b><br><span class="small mut">1차까지 매수 · 배정 25만원</span></td><td class="n">83,333원</td><td class="n up">+0.0%</td></tr><tr style="cursor:auto"><td><b>코웨이</b><br><span class="small mut">1차까지 매수 · 배정 25만원</span></td><td class="n">101,300원</td><td class="n up">+0.0%</td></tr><tr style="cursor:auto"><td><b>IPARK현대산업개발</b><br><span class="small mut">1차까지 매수 · 배정 25만원</span></td><td class="n">73,050원</td><td class="n up">+0.0%</td></tr><tr style="cursor:auto"><td><b>에스케이바이오팜</b><br><span class="small mut">1차까지 매수 · 배정 25만원</span></td><td class="n">86,800원</td><td class="n up">+0.0%</td></tr></tbody></table></div><h3 style="margin-top:20px">코인 (5%)</h3><div class="scroll"><table><tbody><tr style="cursor:auto"><td><b>비트코인</b><br><span class="small mut">목표 비중 0% · 배정 18만원</span></td><td class="n">0원</td><td class="n up">현금 대기</td></tr><tr style="cursor:auto"><td><b>이더리움</b><br><span class="small mut">목표 비중 0% · 배정 8만원</span></td><td class="n">0원</td><td class="n up">현금 대기</td></tr></tbody></table></div>
+    <h3 style="margin-top:20px">거래 기록</h3><div class="scroll"><table><tbody><tr style="cursor:auto"><td class="small">12-15 10:42</td><td><b class="up">매수</b> 에스케이바이오팜</td><td class="n">86,800원</td><td class="small mut">1차 매수 · 75점</td></tr><tr style="cursor:auto"><td class="small">12-15 10:42</td><td><b class="up">매수</b> IPARK현대산업개발</td><td class="n">73,050원</td><td class="small mut">1차 매수 · 76점</td></tr><tr style="cursor:auto"><td class="small">12-15 10:42</td><td><b class="up">매수</b> 코웨이</td><td class="n">101,300원</td><td class="small mut">1차 매수 · 76점</td></tr><tr style="cursor:auto"><td class="small">12-15 10:42</td><td><b class="up">매수</b> ADP</td><td class="n">83,333원</td><td class="small mut">1차 매수 · 77점</td></tr><tr style="cursor:auto"><td class="small">12-15 10:42</td><td><b class="up">매수</b> KODEX 200</td><td class="n">1,698,730원</td><td class="small mut">뼈대 35% · 계속 보유</td></tr><tr style="cursor:auto"><td class="small">12-15 10:42</td><td><b class="up">매수</b> TIGER 미국나스닥100</td><td class="n">1,991,925원</td><td class="small mut">뼈대 40% · 계속 보유</td></tr></tbody></table></div></section>
+  <section><h2>왜 이렇게 나눴나</h2><div class="scroll"><table><tbody style="cursor:auto">
+    <tr><td style="width:7em"><b>뼈대 75%</b></td><td>종목을 고르는 사람 대부분이 장기적으로 지수를 못 이겨요. 그래서 돈의 대부분은 지수에 둬요. 미국(성장)과 한국(지금 고점 대비 크게 빠져서 싼 편)을 섞어서 한 나라에 몰리지 않게 했어요.</td></tr>
+    <tr><td><b>종목 20%</b></td><td>알리미 점수가 높은 '매수' 종목 중 섹터가 겹치지 않게 4개. 한 번에 다 사지 않고 1차만 사서, 더 내려오면 2·3차로 평균단가를 낮춰요.</td></tr>
+    <tr><td><b>코인 5%</b></td><td>다 잃어도 견딜 만큼만. 지금은 추세가 꺾여서 현금으로 기다려요.</td></tr>
+    <tr><td><b>2주 성적</b></td><td>연말까지는 2주라 성적은 거의 운이에요. 보여 드리고 싶은 건 수익률보다 '어떻게 나눠 담고, 언제 움직이는지'예요.</td></tr>
+  </tbody></table></div></section></main>
+<footer class="wrap">가상 투자 기록이며 매수·매도 추천이 아닙니다. 거래 비용 0.1% 포함, 원화 기준(미국 주식은 현재 환율로 환산).</footer>
+</body></html>
